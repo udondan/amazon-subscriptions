@@ -1,5 +1,91 @@
 # Contributing
 
+## Setup
+
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs Python itself if needed.
+[mise](https://mise.jdx.dev/) installs the versions of Python, uv and the linters that CI uses (`mise.toml`) and runs
+the tasks below.
+
+```sh
+mise run install    # uv sync --locked
+mise run lint       # ruff check, ruff format --check and mypy (strict)
+mise run lint-fix   # ruff check --fix and ruff format
+mise run test       # pytest
+```
+
+Without mise, run the same commands with uv: `uv sync`, `uv run ruff check .`, `uv run ruff format --check .`,
+`uv run mypy` and `uv run pytest`.
+
+The package supports Python 3.11.5 and later. CI runs the tests with Python 3.11 and 3.14.
+
+CI also runs [qlty](https://docs.qlty.sh/cli/quickstart) with the plugins of `.qlty/qlty.toml` (among them bandit,
+ruff, yamllint, actionlint, zizmor and trufflehog). New code smells against `main` fail a pull request. With qlty
+installed, `qlty check --all` and `qlty smells --upstream origin/main` show the same locally. The Lint workflow checks
+Markdown (markdownlint, `.markdownlint-cli2.yaml`), the links of `README.md` (lychee), YAML (yamllint), the workflows
+(actionlint) and the syntax of JSON files.
+
+## Tests
+
+Run one test file or one test with:
+
+```sh
+uv run pytest tests/test_client.py
+uv run pytest tests/test_client.py -k <name>
+```
+
+Tests never reach Amazon. Every request goes to a mock of [responses](https://github.com/getsentry/responses), which
+serves anonymized pages from `tests/fixtures/<tld>/`. `tests/conftest.py` saves failed pages to a temporary
+directory, and the CLI tests keep the config and cookies there too.
+
+The product page fixtures (`product*.html`) are reduced to their title and price blocks with
+`scripts/extract_product_fixture.py`. It also keeps the variants, the comparison widget and a sponsored product, as
+prices the parser must not read.
+
+At least 80 % of the lines a pull request changes must be covered by tests, and the coverage of the whole project may
+drop by at most 1 % against `main` (`codecov.yml`). Codecov checks both on pull requests. `mise run test-coverage`
+shows the coverage locally.
+
+## Amazon
+
+There is no test system. A check by hand runs against your own Amazon account. Keep it to what you need to check a
+change, and never run it in loops or unattended. Loading many product pages at once (`--with-prices` with 30 or more
+subscriptions) can make Amazon answer with a captcha. CI never calls Amazon.
+
+The client only reads. `READ_ONLY_URLS` and `READ_ONLY_NEXT_URLS` in `amazon_subscriptions/pages.py` are the
+allow-list of everything it may request, and any other URL is refused before it is sent. Only add pages that are read;
+never add a URL that changes a subscription (skip, pause, cancel, change quantity or interval, deliver now).
+
+Pages of a real account contain your name, address, subscriptions, order numbers, IDs and session tokens. Never commit
+them, attach them or paste them unchanged. That includes the pages that `--debug` writes to `./output` (ignored by
+git) and the pages that could not be read, which are saved to `~/.cache/amazon-subscriptions/failed` (or below
+`$XDG_CACHE_HOME`). Only anonymized pages go into `tests/fixtures/`, see
+[Pages of another Amazon site](#pages-of-another-amazon-site).
+
+`scripts/vendor/anonymize_test_resources.py` is an unmodified copy of an upstream file. Keep it unmodified; extend it
+in `scripts/anonymize_fixtures.py` instead.
+
+## Documentation
+
+Keep `README.md` in step with the code: commands and options, the JSON output, the library API, the read-only rules,
+the limitations and the supported sites.
+
+## Commits
+
+Use [Conventional Commits](https://www.conventionalcommits.org/):
+
+- `feat:` and `fix:` only for changes to the shipped package (`amazon_subscriptions/`) that add a feature or fix
+  broken behavior.
+- `build(deps):` for updates of runtime dependencies (`dependencies` in `pyproject.toml`).
+- `chore:` for everything that is not shipped: tooling, CI, config, scripts and dev dependencies (`chore(deps):`).
+- `test:` for tests and fixtures, `docs:` for documentation.
+
+Runtime and dev dependencies use exact versions (`==`), except amazon-auth, which is a range so that installations
+can share it with other packages.
+
+Pull requests are squash merged with their title as the commit message, so the title must be a conventional commit
+too. The Conventional PR Title workflow checks it. [release-please](https://github.com/googleapis/release-please)
+creates the releases and the changelog from these commits, and a release is published to PyPI.
+
 ## Pages of another Amazon site
 
 amazon-subscriptions reads the English Subscribe & Save pages of every Amazon site that offers English, but only
@@ -144,10 +230,10 @@ can also delete it.
 Either way, describe in a few words what your subscriptions look like (e.g. "one paused subscription, one with a
 backup product") and include the output and warnings of step 3, after checking them for personal data as well.
 
-- **Pull request**: [Fork the repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo),
+- Pull request: [Fork the repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo),
   commit only the directory `tests/fixtures/co.uk/` and open a pull request. Its title follows
   [Conventional Commits](https://www.conventionalcommits.org/), e.g. `test: add pages of amazon.co.uk`.
-- **Issue**: If you do not want to open a pull request, pack the directory (`zip -r co.uk.zip tests/fixtures/co.uk`)
+- Issue: If you do not want to open a pull request, pack the directory (`zip -r co.uk.zip tests/fixtures/co.uk`)
   and attach the archive to a [new issue](https://github.com/udondan/amazon-subscriptions/issues/new).
 
 ### 7. Unknown texts, formats and markup
@@ -155,13 +241,13 @@ backup product") and include the output and warnings of step 3, after checking t
 If step 3 printed warnings or the result misses values, the site shows something that is not known yet. You do not
 need to fix it yourself; the pages from step 6 are enough to do it. If you want to, this is where it goes:
 
-- **Texts** (e.g. "Next delivery:", "Arriving", "RRP", status and alert texts) and **date and amount formats**:
+- Texts (e.g. "Next delivery:", "Arriving", "RRP", status and alert texts) and date and amount formats:
   `amazon_subscriptions/locales/en.py`. The `TODO` comments there name the texts that are not known yet for any site.
   Only take texts from real pages, never guess them.
-- **Currency**: `SITE_CURRENCIES` in `amazon_subscriptions/locales/__init__.py`.
-- **Markup**: the CSS selectors in `amazon_subscriptions/parse/selectors.py`.
-- **URLs**: the allow-list in `amazon_subscriptions/client.py`. Only add pages that are read; never add a URL that
-  changes a subscription.
+- Currency: `SITE_CURRENCIES` in `amazon_subscriptions/locales/__init__.py`.
+- Markup: the CSS selectors in `amazon_subscriptions/parse/selectors.py`.
+- URLs: the allow-list `READ_ONLY_URLS` in `amazon_subscriptions/pages.py`. Only add pages that are read; never
+  add a URL that changes a subscription.
 
 Add tests in `tests/` that read your fixtures, and run them with:
 

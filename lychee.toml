@@ -19,4 +19,6 @@ exclude_path = [
 exclude = [
   # The README banner points at main, so it only resolves once the change is merged.
   '^https://raw\.githubusercontent\.com/udondan/amazon-subscriptions/main/assets/',
+  # Files of this repository on main: a file added in the same pull request only resolves once merged.
+  '^https://github\.com/udondan/amazon-subscriptions/blob/main/',
 ]

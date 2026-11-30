@@ -280,7 +280,8 @@ change subscriptions (skip, pause, cancel, change quantity or interval, deliver 
   - `list_price_type` is never `lowest_30d`, as that label is not known. amazon.de no longer showed the lowest price
     of the last 30 days on any product page checked, in German either.
 
-  Please contribute such pages, see [CONTRIBUTING.md](CONTRIBUTING.md).
+  Please contribute such pages, see
+  [CONTRIBUTING.md](https://github.com/udondan/amazon-subscriptions/blob/main/CONTRIBUTING.md).
 - Only the deliveries shown on the overview and its further pages are read, which Amazon limits to a few months.
 
 ## Other sites
@@ -295,26 +296,14 @@ some values may be missing (with a warning or an `[incomplete]` result) or a pag
 session and cookies are handled by amazon-auth for all sites.
 
 If you use another site, please contribute anonymized pages of it, so it can be tested.
-[CONTRIBUTING.md](CONTRIBUTING.md) explains step by step how to capture and anonymize them.
+[CONTRIBUTING.md](https://github.com/udondan/amazon-subscriptions/blob/main/CONTRIBUTING.md)
+explains step by step how to capture and anonymize them.
 
 ## Development
 
-With [mise](https://mise.jdx.dev/), which installs Python and uv:
-
-```sh
-mise run install    # uv sync
-mise run lint       # ruff, ruff format and mypy
-mise run lint-fix
-mise run test       # pytest
-```
-
-Pull request titles and commits follow [Conventional Commits](https://www.conventionalcommits.org/); release-please
-creates the releases and the changelog from them.
-
-The test fixtures in `tests/fixtures/<tld>/` are anonymized English pages, see [CONTRIBUTING.md](CONTRIBUTING.md) for
-how to capture and anonymize them. The product page fixtures (`product*.html`) are reduced to their title and price
-blocks with `scripts/extract_product_fixture.py`. It also keeps the variants, the comparison widget and a sponsored
-product, as prices the parser must not read.
+See [CONTRIBUTING.md](https://github.com/udondan/amazon-subscriptions/blob/main/CONTRIBUTING.md) for setup, tests,
+the rules for pages of real accounts and commits. To report a vulnerability, see
+[SECURITY.md](https://github.com/udondan/amazon-subscriptions/blob/main/SECURITY.md).
 
 ## Disclaimer
 
