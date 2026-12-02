@@ -26,7 +26,8 @@ Markdown (markdownlint, `.markdownlint-cli2.yaml`), the links of `README.md` (ly
 
 CodeQL (`.github/workflows/codeql.yml`) runs from the Test workflow, one analysis per language, each only when its
 `codeql-<language>` filter of the `changes` job matches. The `required` job covers it: a skipped analysis passes, and an
-analysis fails on an alert of severity `error` or of security severity high or above.
+analysis fails on an open alert of severity `error` or of security severity high or above. Fix such an alert, or dismiss
+a false positive on GitHub with its reason (for example "used in tests"): a dismissed alert no longer blocks.
 
 ## Tests
 
