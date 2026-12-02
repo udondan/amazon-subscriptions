@@ -47,6 +47,8 @@ jobs:
       contents: read
       pull-requests: read # paths-filter lists the PR's files via the API
     outputs:
+      codeql-actions: ${{ steps.filter.outputs.codeql-actions }}
+      codeql-python: ${{ steps.filter.outputs.codeql-python }}
       code: ${{ steps.filter.outputs.code }}
     steps:
       - name: Check turn
@@ -57,6 +59,19 @@ jobs:
         id: filter
         with:
           filters: |
+            codeql-actions:
+              - .github/workflows/**
+              - .github/actions/**
+              - '**/action.yml'
+              - '**/action.yaml'
+              - .github/workflows/codeql.yml
+              - .github/scripts/check-codeql-results.sh
+            codeql-python:
+              - '**/*.py'
+              - pyproject.toml
+              - uv.lock
+              - .github/workflows/codeql.yml
+              - .github/scripts/check-codeql-results.sh
             code:
               - amazon_subscriptions/**
               - scripts/**
@@ -217,10 +232,26 @@ jobs:
             exit 1
           fi
 
+  # Each analysis only runs if its files changed. Skipped if boarding-gate or changes failed or was
+  # cancelled; the required job fails on those anyway.
+  codeql:
+    needs: [boarding-gate, changes]
+    if: >-
+      ${{ !cancelled()
+      && needs.boarding-gate.result != 'failure' && needs.boarding-gate.result != 'cancelled'
+      && needs.changes.result != 'failure' && needs.changes.result != 'cancelled' }}
+    uses: $/.github/workflows/codeql.yml
+    with:
+      actions: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.codeql-actions == 'true' }}
+      python: ${{ needs.changes.result == 'skipped' || needs.changes.outputs.codeql-python == 'true' }}
+    permissions:
+      contents: read
+      security-events: write # upload the results
+
   # One status check for the ruleset, whatever jobs are added later.
   required:
     runs-on: ubuntu-latest
-    needs: [boarding-gate, changes, test, coverage, build, lint, qlty]
+    needs: [boarding-gate, changes, test, coverage, build, lint, qlty, codeql]
     if: always()
     steps:
       - name: Check result

@@ -24,6 +24,10 @@ installed, `qlty check --all` and `qlty smells --upstream origin/main` show the 
 Markdown (markdownlint, `.markdownlint-cli2.yaml`), the links of `README.md` (lychee), YAML (yamllint), the workflows
 (actionlint) and the syntax of JSON files.
 
+CodeQL (`.github/workflows/codeql.yml`) runs from the Test workflow, one analysis per language, each only when its
+`codeql-<language>` filter of the `changes` job matches. The `required` job covers it: a skipped analysis passes, and an
+analysis fails on an alert of severity `error` or of security severity high or above.
+
 ## Tests
 
 Run one test file or one test with:
