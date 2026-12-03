@@ -163,3 +163,21 @@ def test_product_captcha(de: SubscriptionLocale) -> None:
     captcha = '<html><body><form action="/errors/validateCaptcha"></form></body></html>'
     with pytest.raises(CaptchaError):
         parse_product_page(captcha, de)
+
+
+def test_product_display_count_mismatch_skips_list_price(de: SubscriptionLocale) -> None:
+    # Adding an extra price display makes the count differ from the offer count, so no list price is read.
+    extra = '<div id="corePriceDisplay_desktop_feature_div"></div>'
+    html = read_fixture("de/product-rrp.html") + extra
+    prices = parse_product_page(html, de)
+    assert prices.list_price is None
+
+
+def test_alternative_offer_without_price_is_skipped(de: SubscriptionLocale) -> None:
+    # An alternative offer row without a price is skipped; the best of the remaining offers is returned.
+    html = read_fixture("de/product-alternative-offer.html")
+    # Remove the offscreen price span of the alternative offer so _offer_price returns None for it.
+    html_no_alt_price = html.replace('<span class="a-offscreen">&euro;32.47</span>', "", 1)
+    prices = parse_product_page(html_no_alt_price, de)
+    assert prices.price is not None
+    assert prices.alternative_offer is None

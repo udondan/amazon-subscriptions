@@ -13,10 +13,9 @@ coverage:
   status:
     project:
       default:
-        # The coverage of the whole project may drop by up to 1 % against main.
-        target: auto
-        threshold: 1%
+        # The project must maintain 100 % coverage.
+        target: 100%
     patch:
       default:
-        # At least 80 % of the lines a pull request changes must be tested.
-        target: 80%
+        # All lines changed in a pull request must be tested.
+        target: 100%

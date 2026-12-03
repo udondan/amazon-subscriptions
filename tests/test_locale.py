@@ -1,4 +1,5 @@
 from decimal import Decimal
+from typing import ClassVar
 
 import pytest
 from amazonauth.region_data import REGION_SITES
@@ -9,6 +10,13 @@ from amazon_subscriptions.locales import SITE_CURRENCIES, get_locale
 from amazon_subscriptions.locales.base import SubscriptionLocale
 from amazon_subscriptions.locales.en import EnglishSubscriptionLocale
 from amazon_subscriptions.models import Interval, IntervalUnit, ListPriceType, SubscriptionStatus
+
+
+class _LocaleWithStatus(EnglishSubscriptionLocale):
+    """English locale that knows one status text, so status_of can return a known status."""
+
+    STATUS_TEXTS: ClassVar[dict[str, SubscriptionStatus]] = {"Paused": SubscriptionStatus.UNKNOWN}
+    NO_SUBSCRIPTIONS_TEXT: ClassVar[str | None] = "You have no Subscribe & Save subscriptions."
 
 
 @pytest.mark.parametrize("domain", ["amazon.de", "www.amazon.de", "https://www.amazon.de/auto-deliveries"])
@@ -197,3 +205,22 @@ def test_is_this_item_label(de: SubscriptionLocale) -> None:
     assert de.is_this_item_label("This item: Product 01")
     assert not de.is_this_item_label("Product 01")
     assert not de.is_this_item_label(None)
+
+
+def test_parse_date_parts_empty(de: SubscriptionLocale) -> None:
+    assert de.parse_date_parts(None) is None
+    assert de.parse_date_parts("") is None
+
+
+def test_status_of_known_text() -> None:
+    locale = _LocaleWithStatus(currency="EUR")
+    assert locale.status_of("Paused - next delivery 1 Nov") == SubscriptionStatus.UNKNOWN
+
+
+def test_no_subscriptions_text() -> None:
+    from amazon_subscriptions.parse import parse_subscriptions
+    from tests.conftest import DE_TODAY
+
+    locale = _LocaleWithStatus(currency="EUR")
+    html = "<html><body><p>You have no Subscribe &amp; Save subscriptions.</p></body></html>"
+    assert parse_subscriptions(html, locale, DE_TODAY) == []

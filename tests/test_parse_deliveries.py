@@ -191,3 +191,11 @@ def test_delivery_page_with_date_has_no_errors(delivery_1: UpcomingDelivery) -> 
 def test_delivery_page_unknown(de: SubscriptionLocale) -> None:
     with pytest.raises(PageStructureError, match="No delivery date found"):
         parse_delivery_page(read_fixture("de/landing.html"), de)
+
+
+def test_delivery_item_count_mismatch_logs_warning(de: SubscriptionLocale, caplog: pytest.LogCaptureFixture) -> None:
+    html = read_fixture("de/delivery-1.html")
+    assert html.count("11 items") == 1
+    delivery = parse_delivery_page(html.replace("11 items", "99 items"), de)
+    assert len(delivery.items) == 11
+    assert "99 items" in caplog.text or "states 99" in caplog.text
