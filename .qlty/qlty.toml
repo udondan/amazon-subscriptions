@@ -63,6 +63,13 @@ name = "actionlint"
 [[plugin]]
 name = "bandit"
 
+# Secret scanning alongside trufflehog: the two detect different secrets, neither is a superset.
+[[plugin]]
+name = "gitleaks"
+
+[[plugin]]
+name = "markdownlint"
+
 [[plugin]]
 name = "radarlint-python"
 
@@ -95,3 +102,32 @@ set.ignored = true
 match.rules = ["ripgrep:TODO", "radarlint-python:python:S1135"]
 match.file_patterns = ["amazon_subscriptions/locales/en.py"]
 set.ignored = true
+
+# qlty's markdownlint runs the tool from a temp dir, so it ignores the repo's
+# .markdownlint-cli2.yaml (which the lint.yml markdown job uses) and falls back
+# to defaults. These triages reproduce that config's intent. Prose is written
+# one paragraph per line, and the README banner is a <picture>/<source>/<img>
+# block with blank lines around it, so the line length, inline HTML and
+# consecutive blank line rules only add noise.
+[[triage]]
+match.rules = ["markdownlint:MD013"]
+set.ignored = true
+
+[[triage]]
+match.rules = ["markdownlint:MD033"]
+set.ignored = true
+
+[[triage]]
+match.rules = ["markdownlint:MD012"]
+set.ignored = true
+
+# The release-please CHANGELOG repeats section headings like "Features" across
+# versions and is machine-generated, so its duplicate-heading and formatting
+# findings don't apply. The lint.yml markdown job excludes it the same way.
+[[triage]]
+match.rules = ["markdownlint:MD024"]
+set.ignored = true
+
+[[exclude]]
+plugins = ["markdownlint"]
+file_patterns = ["CHANGELOG.md"]
