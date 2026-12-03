@@ -82,6 +82,20 @@ drivers = [
   "lint",
 ]
 
+# For .github/scripts/check-codeql-results.sh. actionlint already shellchecks the
+# workflows' run blocks, but not standalone scripts.
+[[plugin]]
+name = "shellcheck"
+
+[[plugin]]
+name = "shfmt"
+
+# The script indents with two spaces; shfmt defaults to tabs. qlty runs the
+# formatter from a sandbox where it can't find an .editorconfig, so the width is
+# pinned on the command line instead.
+[plugins.definitions.shfmt.drivers.format]
+script = "shfmt -w -s -i 2 ${target}"
+
 [[plugin]]
 name = "trufflehog"
 
