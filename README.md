@@ -11,7 +11,7 @@
 [![Test](https://github.com/udondan/amazon-subscriptions/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/udondan/amazon-subscriptions/actions/workflows/test.yml)
 [![codecov](https://codecov.io/gh/udondan/amazon-subscriptions/graph/badge.svg)](https://codecov.io/gh/udondan/amazon-subscriptions)
 [![Maintainability](https://qlty.sh/gh/udondan/projects/amazon-subscriptions/maintainability.svg)](https://qlty.sh/gh/udondan/projects/amazon-subscriptions)
-[![License](https://img.shields.io/github/license/udondan/amazon-subscriptions)](LICENSE)
+[![License](https://img.shields.io/github/license/udondan/amazon-subscriptions)](https://github.com/udondan/amazon-subscriptions/blob/main/LICENSE)
 
 > [!NOTE]
 > Unofficial community project. Not affiliated with, endorsed or authorized by Amazon.
