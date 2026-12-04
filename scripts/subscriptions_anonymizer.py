@@ -82,8 +82,8 @@ BUNDLE_ID_REGEX = re.compile(r"(deliveryBundleId(?:=|%3D|\"\s*:\s*\"))([A-Za-z0-
 SHIP_ID_REGEX = re.compile(r"(?:shipId(?:=|%3D)|\"shippingIds\"\s*:\s*\"|shipId\"\s*:\s*\")([a-z0-9]{8,16})\b")
 FAKE_SHIP_ID = "testshipid01"
 ACP_TOKEN_REGEX = re.compile(r"\b(?:tok|rid)=([^;\"&]{8,})")
-#: Per-session query values whose keys upstream does not redact, in links and in "&amp;"-escaped attributes
-EXTRA_QUERY_VALUE_REGEX = re.compile(r"(?<=[?&;])(sbo)=(?!REDACTED\b)[^&;\"'\s<>]+")
+#: Per-session values and seller SKUs in queries, which upstream keeps, also in "&amp;"-escaped attributes
+EXTRA_QUERY_VALUE_REGEX = re.compile(r"(?<=[?&;])(sbo|sku)=(?!REDACTED\b)[^&;\"'\s<>]+")
 #: Promotion IDs tie a fake product to a real deal
 PROMOTION_ID_REGEX = re.compile(r"(?<=amzn1\.promotion\.)[A-Z0-9]{10,16}\b|(?<=promotionId=)[A-Z0-9]{10,16}\b")
 #: Address blocks of delivery pages and the subscription detail sheet, read line by line

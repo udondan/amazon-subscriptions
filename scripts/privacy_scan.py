@@ -69,7 +69,9 @@ CHECKS = [
     # Per-session values in a query, e.g. in links of data attributes the anonymizer did not clean
     (
         "session value in a URL",
-        re.compile(r"(?<=[?&])(?:anti-csrftoken-a2z|csrf\w*|sbo|pd_rd_(?:r|w|wg)|pf_rd_r|tok|rid)=([^&;\"'\s<>]+)"),
+        re.compile(
+            r"(?<=[?&])(?:anti-csrftoken-a2z|csrf\w*|sbo|sku|pd_rd_(?:r|w|wg)|pf_rd_r|tok|rid)=([^&;\"'\s<>]+)"
+        ),
     ),
     ("promotion ID", re.compile(r"(?:amzn1\.promotion\.|promotionId=)([A-Z0-9]{10,16})\b")),
 ]
