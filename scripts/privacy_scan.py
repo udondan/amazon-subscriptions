@@ -3,8 +3,9 @@
 
 The anonymizer only replaces what it recognizes, so this scan looks for what it may have missed: e-mail addresses,
 phone numbers, order and session numbers, customer IDs, names after "Hello" or "Deliver to", postcodes next to a town,
-product names in links, per-session values in URLs (e.g. ``anti-csrftoken-a2z``, ``sbo``, ``pd_rd_w``) and promotion
-IDs. It cannot be complete and reports false positives, so it only warns. Always check the pages yourself as well.
+product names in links, per-session values (e.g. ``anti-csrftoken-a2z``, ``sbo``, ``pd_rd_w``) in a query, in JSON and
+in class names, and promotion IDs. It cannot be complete and reports false positives, so it only warns. Always check
+the pages yourself as well.
 
 It also has the replacements both fixture scripts apply to every page.
 
@@ -41,6 +42,7 @@ PUBLIC_IDS = {
     "A2VIGQ35RCS4UG", "ARBP9OOSHTCHU", "A33AVAJ2PDY3EV", "AE08WJ6YKNBMC", "AMEN7PMS3EDWL", "A28R8C7NBKEWEA",
 }  # fmt: skip
 ORDER_NUMBER = "order or session number"
+SESSION_VALUE = "per-session value"
 CHECKS = [
     ("e-mail address", re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}", re.IGNORECASE)),
     (
@@ -66,13 +68,15 @@ CHECKS = [
         ),
     ),
     ("product name in a link", re.compile(r"(?<=[^/])/(?!-/)(?![a-z]{2}(?:_[A-Z]{2})?/)([^/\"'\s?#<>]+)/dp/")),
-    # Per-session values in a query, e.g. in links of data attributes the anonymizer did not clean
+    # Per-session values in a query ("key=value"), in JSON ("\"key\":\"value\"") and in class names ("key-value")
     (
-        "session value in a URL",
+        SESSION_VALUE,
         re.compile(
-            r"(?<=[?&])(?:anti-csrftoken-a2z|csrf\w*|sbo|sku|pd_rd_(?:r|w|wg)|pf_rd_r|tok|rid)=([^&;\"'\s<>]+)"
+            r"(?<![\w-])(?:anti-csrftoken-a2z|csrf\w*|sbo|sku|pd_rd_(?:r|w|wg)|pf_rd_r|tok|rid)"
+            r"(?:=|\"\s*:\s*\")([^&;\"'\s<>]+)"
         ),
     ),
+    (SESSION_VALUE, re.compile(r"(?<![\w-])(?:pd_rd_(?:r|w|wg)|pf_rd_r)-([\w-]+)")),
     ("promotion ID", re.compile(r"(?:amzn1\.promotion\.|promotionId=)([A-Z0-9]{10,16})\b")),
 ]
 #: Words after "Hello" or "Deliver to" that are no names
@@ -138,7 +142,7 @@ _NOT_PERSONAL: dict[str, Callable[[str, str, str], bool]] = {
     ),
     "name": lambda value, whole, before: value.split()[0] in NOT_NAMES,
     ORDER_NUMBER: lambda value, whole, before: set(value) <= {"0", "-"},
-    "session value in a URL": lambda value, whole, before: value == "REDACTED",
+    SESSION_VALUE: lambda value, whole, before: value == "REDACTED",
     # A year before a word, or the fake card digits before a word
     "postcode and town": lambda value, whole, before: re.match(r"(?:19|20)\d\d\b|1234\b", whole) is not None,
 }

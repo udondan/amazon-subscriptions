@@ -168,6 +168,8 @@ on, and, if the lists have further pages, `subscriptions-page-2.html` and `deliv
 - product titles with `Product 01`, `Product 02` and so on (followed by filler words), also in links,
 - ASINs, subscription IDs, delivery IDs and session IDs with fake values,
 - addresses, tokens and the values of your session cookies,
+- per-session tracking values and seller SKUs (e.g. `pd_rd_w`, `sbo`, `sku`) with `REDACTED`, and promotion IDs with
+  fake values,
 - every text given with `--replace`.
 
 It does not replace free text, such as your name in a greeting or a message, and nothing the page shows in an
@@ -175,7 +177,8 @@ unknown place. Prices, quantities, intervals and dates are kept.
 
 Afterwards, it checks every page for the sensitive values it has seen. If one is left, it prints `LEAK` and exits
 with status 1. It also prints a `WARN` line for text that looks like personal data: e-mail addresses, phone numbers,
-order and session numbers, customer IDs, names after "Hello" or "Deliver to", postcodes and product names in links.
+order and session numbers, customer IDs, names after "Hello" or "Deliver to", postcodes, product names in links,
+per-session values and promotion IDs.
 The value itself is masked. Look at each of them; if it is personal, add a `--replace` or `--sensitive` for it, delete
 `tests/fixtures/co.uk` and run the command again.
 
@@ -229,6 +232,13 @@ uv run python scripts/privacy_scan.py tests/fixtures/co.uk/*.html
 It ends with "Nothing found" or lists `WARN` lines as in step 4. If something personal is left, add a `--replace` or
 `--sensitive` for it in step 4, delete `tests/fixtures/co.uk` and run steps 4 and 5 again. For a product page, you
 can also delete it.
+
+Pages anonymized with an older version of the script may still have per-session values or promotion IDs. To redact
+them in place, without new fake values for titles, ASINs or IDs, run:
+
+```sh
+uv run python scripts/anonymize_fixtures.py --redact-only tests/fixtures/co.uk/*.html
+```
 
 ### 6. Share the pages
 

@@ -8,8 +8,10 @@ Save pages need:
   slightly different titles, and the fixtures must keep that relation, otherwise matching cannot be tested.
 * ASINs, subscription IDs, delivery bundle IDs and shipping IDs get stable fake values.
 * ACP widget tokens are redacted.
-* The query of links in ``data-*url`` attributes is cleaned like that of ``href``, ``sbo`` and ``sku`` values are
-  redacted and promotion IDs get fake values.
+* The query of links in ``data-*url`` attributes is cleaned like that of ``href``. Per-session values and seller SKUs
+  (``anti-csrftoken-a2z``, ``sbo``, ``sku``, ``pd_rd_r``, ``pd_rd_w``, ``pd_rd_wg``, ``pf_rd_r``) are redacted wherever
+  they are, in a query, in JSON and in class names. Promotion IDs get fake values. ``--redact-only`` applies just this
+  to pages that are already anonymized.
 * Prices, quantities, intervals and dates are kept (no ``date_shift_days`` or ``amount_factor``).
 
 Not replaced: free text such as names in messages, and anything the page shows in an unknown place. After writing,
@@ -28,6 +30,9 @@ Examples:
     # Single pages, as RAW:NAME; subscription tiles first, so their titles define the fake titles
     python scripts/anonymize_fixtures.py --output-dir tests/fixtures/de \\
         raw/auto-deliveries_0.html:landing.html raw/index_0.html:delivery-1.html
+
+    # Apply only the redaction of tracking values and promotion IDs to pages that are already anonymized, in place
+    python scripts/anonymize_fixtures.py --redact-only tests/fixtures/de/*.html
 
 With --from-debug-dir, the pages are sorted by their content, the product pages are listed for
 scripts/extract_product_fixture.py, and the real and fake ASINs are written to asin-map.json in the debug directory.
@@ -61,8 +66,14 @@ DETAIL_MARKER = ".productInformation"
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("pages", nargs="*", metavar="RAW:NAME", help="a raw page and the name of its output")
-    parser.add_argument("--output-dir", required=True, help="where to write the pages, e.g. tests/fixtures/de")
+    parser.add_argument("--output-dir", help="where to write the pages, e.g. tests/fixtures/de")
     parser.add_argument("--from-debug-dir", metavar="DIR", help="take all pages from the --debug output in DIR")
+    parser.add_argument(
+        "--redact-only",
+        nargs="+",
+        metavar="FIXTURE",
+        help="only redact tracking values and promotion IDs in pages that are already anonymized, in place",
+    )
     parser.add_argument("--rules", help="private JSON rules file in the format of amazon-orders, never commit it")
     parser.add_argument(
         "--sensitive", action="append", default=[], metavar="VALUE", help="a value that must not survive (repeatable)"
@@ -77,6 +88,10 @@ def parse_args() -> argparse.Namespace:
         help=f"JSON file whose values must not survive (repeatable, default: all {COOKIE_JARS})",
     )
     args = parser.parse_args()
+    if args.redact_only:
+        return args
+    if not args.output_dir:
+        parser.error("--output-dir is required")
     if not args.pages and not args.from_debug_dir:
         parser.error("give the pages as RAW:NAME or --from-debug-dir")
     if any("=" not in rule for rule in args.replace):
@@ -154,8 +169,25 @@ def _natural(path: Path) -> list[object]:
     return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", path.name)]
 
 
+def redact_only(paths: list[str]) -> None:
+    """Redact tracking values and promotion IDs in place, without giving ASINs, titles or IDs new fake values."""
+    anonymizer = SubscriptionsAnonymizer({})
+    for path in map(Path, paths):
+        html = path.read_text(encoding="utf-8")
+        redacted = anonymizer.redact_page_values(html)
+        if redacted != html:
+            path.write_text(redacted, encoding="utf-8")
+            print(f"redacted {path}")
+    warnings = sum(report(path) for path in paths)
+    if warnings:
+        print(f"{warnings} possible personal data found, check the lines starting with WARN.")
+
+
 def main() -> None:
     args = parse_args()
+    if args.redact_only:
+        redact_only(args.redact_only)
+        return
     anonymizer = SubscriptionsAnonymizer(load_rules(args))
     anonymizer.sensitive.update(extra_sensitive_values(args.extra_sensitive_file))
 
