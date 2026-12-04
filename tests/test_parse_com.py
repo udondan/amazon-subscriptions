@@ -1,0 +1,98 @@
+"""The pages of amazon.com, parsed with the same English locale as amazon.de."""
+
+from datetime import date
+
+import pytest
+
+from amazon_subscriptions.locales.base import SubscriptionLocale
+from amazon_subscriptions.models import Interval, IntervalUnit, Subscription, SubscriptionStatus, UpcomingDelivery
+from amazon_subscriptions.parse import (
+    match_deliveries,
+    parse_delivery_cards,
+    parse_delivery_page,
+    parse_subscriptions,
+)
+from tests.conftest import COM_TODAY, read_fixture
+
+COM_LANDING = "com/landing.html"
+
+
+@pytest.fixture(scope="module")
+def subscriptions(com: SubscriptionLocale) -> list[Subscription]:
+    return parse_subscriptions(read_fixture(COM_LANDING), com, COM_TODAY)
+
+
+@pytest.fixture(scope="module")
+def cards(com: SubscriptionLocale) -> list[UpcomingDelivery]:
+    return parse_delivery_cards(read_fixture(COM_LANDING), com)
+
+
+@pytest.fixture(scope="module")
+def deliveries(com: SubscriptionLocale) -> list[UpcomingDelivery]:
+    return [parse_delivery_page(read_fixture(f"com/delivery-{n}.html"), com) for n in (1, 2)]
+
+
+def months(every: int) -> Interval:
+    return Interval(every=every, unit=IntervalUnit.MONTH)
+
+
+def test_subscriptions(subscriptions: list[Subscription]) -> None:
+    assert [s.asin for s in subscriptions] == ["B0TEST0019", "B0TEST0020", "B0TEST0021", "B0TEST0022"]
+    assert [s.interval for s in subscriptions] == [months(1), months(3), months(3), months(6)]
+    assert [s.next_delivery_date for s in subscriptions] == [
+        date(2026, 12, 21),
+        date(2027, 1, 21),
+        date(2027, 1, 21),
+        date(2027, 5, 21),
+    ]
+    for subscription in subscriptions:
+        assert subscription.subscription_id.startswith("SNST0_")
+        assert subscription.product_url == f"/dp/{subscription.asin}"
+        assert subscription.title and subscription.title.startswith("Product ")
+        assert subscription.quantity == 1
+        assert subscription.status == SubscriptionStatus.ACTIVE
+        assert subscription.currency == "USD"
+        assert subscription.price is None
+        assert subscription.parse_errors == []
+
+
+def test_delivery_cards(cards: list[UpcomingDelivery]) -> None:
+    assert [(c.date, c.change_deadline) for c in cards] == [
+        (date(2026, 12, 21), date(2026, 12, 15)),
+        (date(2027, 1, 21), date(2027, 1, 15)),
+    ]
+    assert [c.discount_tier and c.discount_tier.item_count for c in cards] == [1, 3]
+    for card in cards:
+        assert card.currency == "USD"
+        assert card.delivery_bundle_id
+        assert card.url and card.url.startswith("/auto-deliveries/?")
+        assert card.parse_errors == []
+
+
+def test_delivery_pages(deliveries: list[UpcomingDelivery], subscriptions: list[Subscription]) -> None:
+    titles = [s.title for s in subscriptions]
+    assert [d.date for d in deliveries] == [date(2026, 12, 21), date(2027, 1, 21)]
+    assert [d.change_deadline for d in deliveries] == [date(2026, 12, 15), date(2027, 1, 15)]
+    assert [[i.title for i in d.items] for d in deliveries] == [titles[:1], titles[:3]]
+    for delivery in deliveries:
+        # Not priced yet, Amazon prices a delivery only close to its date
+        assert delivery.total is None
+        assert delivery.currency == "USD"
+        assert delivery.parse_errors == []
+        for item in delivery.items:
+            assert item.quantity == 1
+            assert item.price is None
+            assert item.discount_percent == 5
+            assert not item.substitute
+
+
+def test_match_deliveries(com: SubscriptionLocale) -> None:
+    subscriptions = parse_subscriptions(read_fixture(COM_LANDING), com, COM_TODAY)
+    deliveries = [parse_delivery_page(read_fixture(f"com/delivery-{n}.html"), com) for n in (1, 2)]
+    match_deliveries(subscriptions, deliveries)
+    by_id = {s.subscription_id: s for s in subscriptions}
+    for delivery in deliveries:
+        for item in delivery.items:
+            assert item.subscription_id in by_id
+            assert item.asin == by_id[item.subscription_id].asin
+            assert item.interval == by_id[item.subscription_id].interval
