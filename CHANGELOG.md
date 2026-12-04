@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.5](https://github.com/udondan/amazon-subscriptions/compare/v1.1.4...v1.1.5) (2026-12-04)
+
+
+### Dependencies
+
+* **deps:** update dependency amazon-auth to v1.1.2 ([#104](https://github.com/udondan/amazon-subscriptions/issues/104)) ([054839b](https://github.com/udondan/amazon-subscriptions/commit/054839b34ebcf4c76b242b102197818bb4c4c995))
+
 ## [1.1.4](https://github.com/udondan/amazon-subscriptions/compare/v1.1.3...v1.1.4) (2026-11-30)
 
 
