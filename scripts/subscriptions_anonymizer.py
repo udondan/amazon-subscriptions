@@ -8,7 +8,7 @@ import importlib.util
 import os
 import re
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 from privacy_scan import remove_link_titles, remove_session_ids
 
 from amazon_subscriptions.parse import selectors
@@ -82,6 +82,10 @@ BUNDLE_ID_REGEX = re.compile(r"(deliveryBundleId(?:=|%3D|\"\s*:\s*\"))([A-Za-z0-
 SHIP_ID_REGEX = re.compile(r"(?:shipId(?:=|%3D)|\"shippingIds\"\s*:\s*\"|shipId\"\s*:\s*\")([a-z0-9]{8,16})\b")
 FAKE_SHIP_ID = "testshipid01"
 ACP_TOKEN_REGEX = re.compile(r"\b(?:tok|rid)=([^;\"&]{8,})")
+#: Per-session query values whose keys upstream does not redact, in links and in "&amp;"-escaped attributes
+EXTRA_QUERY_VALUE_REGEX = re.compile(r"(?<=[?&;])(sbo)=(?!REDACTED\b)[^&;\"'\s<>]+")
+#: Promotion IDs tie a fake product to a real deal
+PROMOTION_ID_REGEX = re.compile(r"(?<=amzn1\.promotion\.)[A-Z0-9]{10,16}\b|(?<=promotionId=)[A-Z0-9]{10,16}\b")
 #: Address blocks of delivery pages and the subscription detail sheet, read line by line
 ADDRESS_SELECTORS = [
     "[data-testid='address-content']",
@@ -101,6 +105,7 @@ class SubscriptionsAnonymizer(base.Anonymizer):  # type: ignore[name-defined,mis
         self.title_bases: list[tuple[list[str], list[str]]] = []
         self.subscription_ids: dict[str, str] = {}
         self.bundle_ids: dict[str, str] = {}
+        self.promotion_ids: dict[str, str] = {}
 
     def _digest(self, value: str) -> str:
         return hmac.new(self.salt, value.encode("utf-8"), hashlib.sha256).hexdigest().upper()
@@ -175,6 +180,16 @@ class SubscriptionsAnonymizer(base.Anonymizer):  # type: ignore[name-defined,mis
                 self.replace.append({"find": ship_id, "replace": FAKE_SHIP_ID})
                 self.sensitive.add(ship_id)
         self.sensitive.update(ACP_TOKEN_REGEX.findall(html))
+        for promotion_id in PROMOTION_ID_REGEX.findall(html):
+            if promotion_id not in self.promotion_ids and "TEST" not in promotion_id:
+                self.promotion_ids[promotion_id] = f"A0TESTPROMO{len(self.promotion_ids) + 1:03d}"
+
+    def _redact_attributes(self, tag: Tag) -> None:
+        # Upstream cleans the query of a few URL attributes only, links also hide in e.g. "data-clipcouponurl"
+        for attr, value in list(tag.attrs.items()):
+            if isinstance(value, str) and "?" in value and re.fullmatch(r"data-[\w-]*url", attr, re.IGNORECASE):
+                tag[attr] = self.clean_url(value)
+        super()._redact_attributes(tag)
 
     def collect_address_rules(self, soup: BeautifulSoup) -> None:
         super().collect_address_rules(soup)
@@ -190,6 +205,8 @@ class SubscriptionsAnonymizer(base.Anonymizer):  # type: ignore[name-defined,mis
             html = html.replace(original, fake)
         for original, fake in self.bundle_ids.items():
             html = html.replace(original, fake)
+        html = PROMOTION_ID_REGEX.sub(lambda m: self.promotion_ids.get(m.group(0), m.group(0)), html)
+        html = EXTRA_QUERY_VALUE_REGEX.sub(lambda m: f"{m.group(1)}=REDACTED", html)
         # Upstream only accepts "%2C" directly before an ASIN, recommendation links also use "%7C" ("|")
         for asin, fake in self.asins.items():
             html = re.sub(r"(?<=%[0-9A-Fa-f]{2})" + asin + r"(?![A-Za-z0-9])", fake, html)

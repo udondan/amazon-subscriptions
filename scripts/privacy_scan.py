@@ -2,9 +2,9 @@
 """Scan pages for text that looks like personal data.
 
 The anonymizer only replaces what it recognizes, so this scan looks for what it may have missed: e-mail addresses,
-phone numbers, order and session numbers, customer IDs, names after "Hello" or "Deliver to", postcodes next to a town
-and product names in links. It cannot be complete and reports false positives, so it only warns. Always check the
-pages yourself as well.
+phone numbers, order and session numbers, customer IDs, names after "Hello" or "Deliver to", postcodes next to a town,
+product names in links, per-session values in URLs (e.g. ``anti-csrftoken-a2z``, ``sbo``, ``pd_rd_w``) and promotion
+IDs. It cannot be complete and reports false positives, so it only warns. Always check the pages yourself as well.
 
 It also has the replacements both fixture scripts apply to every page.
 
@@ -66,6 +66,12 @@ CHECKS = [
         ),
     ),
     ("product name in a link", re.compile(r"(?<=[^/])/(?!-/)(?![a-z]{2}(?:_[A-Z]{2})?/)([^/\"'\s?#<>]+)/dp/")),
+    # Per-session values in a query, e.g. in links of data attributes the anonymizer did not clean
+    (
+        "session value in a URL",
+        re.compile(r"(?<=[?&])(?:anti-csrftoken-a2z|csrf\w*|sbo|pd_rd_(?:r|w|wg)|pf_rd_r|tok|rid)=([^&;\"'\s<>]+)"),
+    ),
+    ("promotion ID", re.compile(r"(?:amzn1\.promotion\.|promotionId=)([A-Z0-9]{10,16})\b")),
 ]
 #: Words after "Hello" or "Deliver to" that are no names
 NOT_NAMES = {"Sign", "Select", "Your", "Amazon", "Choose", "Update", "Check", "Prime"}
@@ -130,6 +136,7 @@ _NOT_PERSONAL: dict[str, Callable[[str, str, str], bool]] = {
     ),
     "name": lambda value, whole, before: value.split()[0] in NOT_NAMES,
     ORDER_NUMBER: lambda value, whole, before: set(value) <= {"0", "-"},
+    "session value in a URL": lambda value, whole, before: value == "REDACTED",
     # A year before a word, or the fake card digits before a word
     "postcode and town": lambda value, whole, before: re.match(r"(?:19|20)\d\d\b|1234\b", whole) is not None,
 }

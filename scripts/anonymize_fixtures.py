@@ -8,6 +8,8 @@ Save pages need:
   slightly different titles, and the fixtures must keep that relation, otherwise matching cannot be tested.
 * ASINs, subscription IDs, delivery bundle IDs and shipping IDs get stable fake values.
 * ACP widget tokens are redacted.
+* The query of links in ``data-*url`` attributes is cleaned like that of ``href``, ``sbo`` values are redacted and
+  promotion IDs get fake values.
 * Prices, quantities, intervals and dates are kept (no ``date_shift_days`` or ``amount_factor``).
 
 Not replaced: free text such as names in messages, and anything the page shows in an unknown place. After writing,
