@@ -8,7 +8,7 @@ resolution-markers = [
 
 [[package]]
 name = "amazon-auth"
-version = "1.1.1"
+version = "1.1.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -18,9 +18,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6b/3f/38781c52266d9dfcb382fbb1692729889126276e35d9e7fcc2e1e67af9a1/amazon_auth-1.1.1.tar.gz", hash = "sha256:4660c0f889715c50238fd2f99adc9b5f3a920b32aa7360c72040e0fcb650d75b", size = 63000, upload-time = "2026-11-24T18:15:07.713Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7a/e8/7b85c13d6dc88f4ee12f22b858379e89b03adb9736d96c767855a2f89e3a/amazon_auth-1.1.3.tar.gz", hash = "sha256:76c305aca1ce21e5db3db9bf79cc4b7e7e3575f966c948f3c90c7cee8388895c", size = 63126, upload-time = "2026-12-03T01:32:57.185Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/cd/b5/e2fc6d24260c0c2270470b465a156aad71e609507538787f7cf9436f9f09/amazon_auth-1.1.1-py3-none-any.whl", hash = "sha256:c005d107e646234be62a896e5f62ce7f21199e4f87fdc47a68fc6424a35c895e", size = 54574, upload-time = "2026-11-24T18:15:06.455Z" },
+    { url = "https://files.pythonhosted.org/packages/de/59/cfa6cba4d947dd8ebb03091c15cbe4140fb2bd43e3731932e8e083733938/amazon_auth-1.1.3-py3-none-any.whl", hash = "sha256:f9a89478ace523d43c98436fbd42703bd95f94e5d75508f5766f5d1bad9b68d0", size = 54335, upload-time = "2026-12-03T01:32:55.829Z" },
 ]
 
 [[package]]
