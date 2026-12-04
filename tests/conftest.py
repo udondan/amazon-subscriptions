@@ -25,6 +25,8 @@ TEXT_HTML = "text/html"
 TEXT_HTML_UTF8 = "text/html;charset=UTF-8"
 #: The day the amazon.de fixtures were captured.
 DE_TODAY = date(2026, 10, 21)
+#: The day the amazon.com fixtures were captured.
+COM_TODAY = date(2026, 12, 3)
 
 DE_BASE_URL = "https://www.amazon.de"
 DE_LANDING_URL = f"{DE_BASE_URL}/auto-deliveries"
@@ -61,6 +63,11 @@ def read_fixture(name: str) -> str:
 @pytest.fixture(scope="session")
 def de() -> SubscriptionLocale:
     return get_locale("amazon.de")
+
+
+@pytest.fixture(scope="session")
+def com() -> SubscriptionLocale:
+    return get_locale("amazon.com")
 
 
 @pytest.fixture(autouse=True)
