@@ -24,6 +24,24 @@ run = [
   "uv run ruff format .",
 ]
 
+[tasks.hooks]
+description = "Install the git hooks from .githooks as symlinks"
+# The hooks directory is shared by all worktrees; the links point to the main
+# checkout's copies of the scripts.
+run = """
+hooks="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
+mkdir -p "$hooks"
+for hook in .githooks/*; do
+  name="$(basename "$hook")"
+  ln -sf "../../.githooks/$name" "$hooks/$name"
+  echo "installed $hooks/$name"
+done
+# The pre-commit hook runs markdownlint-cli2 offline from the npm cache, so
+# download it now. Keep the version in step with the markdownlint action of
+# .github/workflows/lint.yml.
+npx --yes markdownlint-cli2@0.24.2 --help > /dev/null
+"""
+
 [tasks.test]
 run = "uv run pytest"
 
