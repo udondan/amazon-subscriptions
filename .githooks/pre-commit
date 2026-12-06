@@ -29,7 +29,11 @@ mise run lint
 # actionlint and the syntax of JSON files. The link check needs the network and
 # stays in CI.
 mise exec -- yamllint --strict .
-npx --yes markdownlint-cli2@0.24.2
+# markdownlint-cli2 runs offline: `mise run hooks` puts it into the npm cache.
+if ! npx --offline markdownlint-cli2@0.24.2; then
+    echo "markdownlint-cli2 failed; if it is not in the npm cache, run mise run hooks" >&2
+    exit 1
+fi
 mise exec -- actionlint
 git ls-files -z '*.json' | xargs -0 -n1 jq empty
 

@@ -23,7 +23,8 @@ For the git hooks you also need [qlty](https://docs.qlty.sh/cli/quickstart), [jq
 mise run hooks
 ```
 
-It links every script of `.githooks` into the hooks directory of the repository, which all worktrees share. The hooks
+It links every script of `.githooks` into the hooks directory of the repository, which all worktrees share, and
+downloads markdownlint-cli2 into the npm cache, so the hook itself runs offline. The hooks
 run the checks of CI that are fast and need neither network nor secrets, so findings show up before the pull request.
 Never skip them with `--no-verify`. There is one hook, pre-commit:
 
