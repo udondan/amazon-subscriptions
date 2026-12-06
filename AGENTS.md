@@ -8,6 +8,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It applies to agents in full: set
 `mise run test`, a single test with `uv run pytest tests/<file>.py -k <name>`), tests and fixtures, coverage, the rules
 for requests to Amazon and for personal data, documentation, and commit types. The points that matter most:
 
+- Run `mise run hooks` before the first commit, and never bypass the git hooks with `--no-verify`.
 - The client is strictly read-only. Only read pages go in the allow-list (`READ_ONLY_URLS`, `READ_ONLY_NEXT_URLS` in
   `amazon_subscriptions/pages.py`).
 - Never commit, paste or attach real pages. Only anonymized fixtures go in `tests/fixtures/<tld>/`.

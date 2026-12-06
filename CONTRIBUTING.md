@@ -16,6 +16,23 @@ mise run test       # pytest
 Without mise, run the same commands with uv: `uv sync`, `uv run ruff check .`, `uv run ruff format --check .`,
 `uv run mypy` and `uv run pytest`.
 
+For the git hooks you also need [qlty](https://docs.qlty.sh/cli/quickstart), [jq](https://jqlang.org/download/) and
+[Node.js](https://nodejs.org/en/download) (for `npx`). Install the hooks once per clone, before your first commit:
+
+```sh
+mise run hooks
+```
+
+It links every script of `.githooks` into the hooks directory of the repository, which all worktrees share. The hooks
+run the checks of CI that are fast and need neither network nor secrets, so findings show up before the pull request.
+Never skip them with `--no-verify`. There is one hook, pre-commit:
+
+- `mise run lint` (ruff check, ruff format --check and mypy), yamllint, markdownlint-cli2 in the version of the CI
+  action, actionlint, and the syntax check of the JSON files.
+- `qlty check --all` and the qlty smells that are new against `origin/main`, like CI.
+
+It needs the virtual environment of `mise run install`. The tests, the build, the link check and CodeQL are left to CI.
+
 The package supports Python 3.11.5 and later. CI runs the tests with Python 3.11 and 3.14.
 
 CI also runs [qlty](https://docs.qlty.sh/cli/quickstart) with the plugins of `.qlty/qlty.toml` (among them bandit,
