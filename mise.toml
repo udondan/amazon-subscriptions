@@ -39,7 +39,7 @@ done
 # The pre-commit hook runs markdownlint-cli2 offline from the npm cache, so
 # download it now. Keep the version in step with the markdownlint action of
 # .github/workflows/lint.yml.
-npx --yes markdownlint-cli2@0.24.2 --help > /dev/null
+npx --yes --package=markdownlint-cli2@0.24.2 --call true
 """
 
 [tasks.test]
