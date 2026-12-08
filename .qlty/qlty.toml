@@ -82,7 +82,7 @@ drivers = [
   "lint",
 ]
 
-# For .github/scripts/check-codeql-results.sh. actionlint already shellchecks the
+# For .github/scripts/check-codeql-results.sh and .githooks/. actionlint already shellchecks the
 # workflows' run blocks, but not standalone scripts.
 [[plugin]]
 name = "shellcheck"
@@ -95,6 +95,10 @@ name = "shfmt"
 # pinned on the command line instead.
 [plugins.definitions.shfmt.drivers.format]
 script = "shfmt -w -s -i 2 ${target}"
+
+# qlty doesn't detect the git hooks by their shebang, so list them by path.
+[file_types.shell]
+globs = ["*.sh", "*.bash", ".githooks/*"]
 
 [[plugin]]
 name = "trufflehog"
