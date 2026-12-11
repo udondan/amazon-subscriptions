@@ -139,13 +139,16 @@ def test_parse_quantity_interval_unknown(de: SubscriptionLocale, caplog: pytest.
     assert "not recognized" in caplog.text
 
 
-def test_parse_delivery_texts(de: SubscriptionLocale) -> None:
+def test_parse_delivery_texts(de: SubscriptionLocale, com: SubscriptionLocale) -> None:
     assert de.parse_discount_percent("Saving 15%") == 15
     assert de.parse_discount_percent("Saving 5 %") == 5
     assert de.parse_item_count("11 items") == 11
     assert de.parse_item_count("1 item") == 1
     assert de.parse_savings("🥳 Saving €10.58 - Max savings unlocked") == Decimal("10.58")
     assert de.parse_savings("Saving €1,234.56") == Decimal("1234.56")
+    # amazon.com names how many subscriptions the savings come from
+    assert com.parse_savings("Saving $1.30 on 1 subscription - Increase Savings") == Decimal("1.30")
+    assert com.parse_savings("Saving $12.40 on 3 subscriptions") == Decimal("12.40")
     assert de.parse_savings("🥳 Max savings unlocked") is None
     # The discount of an item is no amount
     assert de.parse_savings("Saving 15%") is None
