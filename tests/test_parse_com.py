@@ -1,6 +1,7 @@
 """The pages of amazon.com, parsed with the same English locale as amazon.de."""
 
 from datetime import date
+from decimal import Decimal
 
 import pytest
 
@@ -96,3 +97,17 @@ def test_match_deliveries(com: SubscriptionLocale) -> None:
             assert item.subscription_id in by_id
             assert item.asin == by_id[item.subscription_id].asin
             assert item.interval == by_id[item.subscription_id].interval
+
+
+def test_priced_delivery_page(com: SubscriptionLocale, subscriptions: list[Subscription]) -> None:
+    # The first delivery again, 10 days before its date: Amazon has priced it by now
+    delivery = parse_delivery_page(read_fixture("com/delivery-priced.html"), com)
+    assert (delivery.date, delivery.change_deadline) == (date(2026, 12, 21), date(2026, 12, 15))
+    assert [i.title for i in delivery.items] == [subscriptions[0].title]
+    assert [(i.price, i.discount_percent) for i in delivery.items] == [(Decimal("24.70"), 5)]
+    assert delivery.total == Decimal("24.70")
+    assert delivery.discount_tier is not None
+    assert delivery.discount_tier.savings == Decimal("1.30")
+    assert delivery.discount_tier.max_discount_unlocked is False
+    assert delivery.currency == "USD"
+    assert delivery.parse_errors == []

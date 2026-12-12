@@ -45,8 +45,9 @@ class EnglishSubscriptionLocale(SubscriptionLocale):
     }  # fmt: skip
     DISCOUNT_PERCENT_RE = re.compile(r"Saving (\d{1,2}) ?%", re.IGNORECASE)
     ITEM_COUNT_RE = re.compile(r"(\d+) items?\b")
-    # "Saving €10.58 - Max savings unlocked", not the "Saving 15%" of an item
-    SAVINGS_RE = re.compile(r"\bSaving (?!\d+ ?%)((?:(?! - ).)+)", re.IGNORECASE)
+    # "Saving €10.58 - Max savings unlocked" and amazon.com's "Saving $1.30 on 1 subscription - Increase Savings", not
+    # the "Saving 15%" of an item
+    SAVINGS_RE = re.compile(r"\bSaving (?!\d+ ?%)((?:(?! - | on \d).)+)", re.IGNORECASE)
     MAX_DISCOUNT_UNLOCKED_TEXT = "Max savings unlocked"
     SUBSTITUTE_ALERT_TEXTS: ClassVar[list[str]] = ["Backup product will be shipped"]
 
