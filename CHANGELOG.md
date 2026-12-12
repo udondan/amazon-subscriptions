@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.6](https://github.com/udondan/amazon-subscriptions/compare/v1.1.5...v1.1.6) (2026-12-12)
+
+
+### Bug Fixes
+
+* read the savings of amazon.com delivery pages ([#120](https://github.com/udondan/amazon-subscriptions/issues/120)) ([dcf537d](https://github.com/udondan/amazon-subscriptions/commit/dcf537d42a84131061bfbe50b8ef149e9222a271))
+
 ## [1.1.5](https://github.com/udondan/amazon-subscriptions/compare/v1.1.4...v1.1.5) (2026-12-08)
 
 
