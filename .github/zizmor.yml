@@ -1,10 +1,9 @@
 ---
-# Actions are pinned to a commit SHA. The reusable workflow of boarding-gate is
-# used by its major tag, so every release reaches this repo without update PRs.
+# Actions are pinned to a commit SHA. Our own actions (udondan/*) are used by
+# their major tags, so every release reaches this repo without update PRs.
 rules:
   unpinned-uses:
     config:
       policies:
-        "udondan/boarding-gate/*": ref-pin
-        "udondan/review-loop": ref-pin
+        "udondan/*": ref-pin
         "*": hash-pin
