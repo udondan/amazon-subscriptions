@@ -6,5 +6,5 @@ rules:
     config:
       policies:
         "udondan/boarding-gate/*": ref-pin
-        "udondan/codex-review-gate": ref-pin
+        "udondan/review-loop": ref-pin
         "*": hash-pin
