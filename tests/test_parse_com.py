@@ -70,6 +70,30 @@ def test_delivery_cards(cards: list[UpcomingDelivery]) -> None:
         assert card.parse_errors == []
 
 
+def test_delivery_card_arriving_today(com: SubscriptionLocale) -> None:
+    # On the day of the delivery the card has no date, so the date of its URL is taken
+    landing = read_fixture(COM_LANDING)
+    assert landing.count("Arriving Mon, Dec 21") == 1
+    cards = parse_delivery_cards(landing.replace("Arriving Mon, Dec 21", "Arriving today"), com)
+    assert [(c.date, c.change_deadline) for c in cards] == [
+        (date(2026, 12, 21), date(2026, 12, 15)),
+        (date(2027, 1, 21), date(2027, 1, 15)),
+    ]
+
+
+def test_delivery_card_edit_date_until(com: SubscriptionLocale) -> None:
+    # Since December 2026, amazon.com writes the change deadline as "Edit date until Jan 15"
+    landing = read_fixture(COM_LANDING)
+    for old, new in [
+        ("Last day to edit Tue, Dec 15", "Edit date until Dec 15"),
+        ("Last day to edit Fri, Jan 15", "Edit date until Jan 15"),
+    ]:
+        assert landing.count(old) == 1
+        landing = landing.replace(old, new)
+    cards = parse_delivery_cards(landing, com)
+    assert [c.change_deadline for c in cards] == [date(2026, 12, 15), date(2027, 1, 15)]
+
+
 def test_delivery_pages(deliveries: list[UpcomingDelivery], subscriptions: list[Subscription]) -> None:
     titles = [s.title for s in subscriptions]
     assert [d.date for d in deliveries] == [date(2026, 12, 21), date(2027, 1, 21)]

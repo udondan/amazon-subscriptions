@@ -228,6 +228,7 @@ A list of deliveries:
 
 | Field | Description |
 | --- | --- |
+| `date` | The day of the delivery. A card that names the day without a date, such as "Arriving today", is dated by the `deliveryDate` of its URL. |
 | `change_deadline` | The last day to change the delivery. |
 | `items[].price` | Price of the whole quantity with the discount applied. Amazon shows prices only for the next delivery. |
 | `items[].substitute` | `true` if a backup product is sent instead of the subscribed one; `alert_text` has Amazon's note. |

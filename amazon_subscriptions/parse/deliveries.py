@@ -56,17 +56,23 @@ def _parse_card(card: Tag, locale: SubscriptionLocale, page: str | None) -> Upco
     query = parse_qs(urlparse(url or "").query)
     epoch_ms = _delivery_date_param(url)
     arrival = deadline = None
+    has_arrival = False
     for text in (text_of(tag) for tag in card.select("span")):
         if text and text.startswith(locale.ARRIVAL_PREFIX):
+            has_arrival = True
             arrival = locale.parse_date_parts(text)
-        elif text and text.startswith(locale.DEADLINE_PREFIX):
+        elif text and text.startswith(tuple(locale.DEADLINE_PREFIXES)):
             deadline = locale.parse_date_parts(text)
-    # The timestamp is only used to find the year of the rendered date.
+    # The timestamp finds the year of the rendered date. It is midnight of the delivery day, so it is also the date
+    # of a card that names the day without a date ("Arriving today").
     reference = _date_of_epoch_ms(epoch_ms)
-    if arrival is None or reference is None:
+    if not has_arrival or reference is None:
         raise PageStructureError(f"Delivery card without arrival date or link: {url!r}", page)
 
-    delivery_date = dates.resolve(arrival, lambda d, m: dates.nearest(d, m, reference))
+    if arrival is None:
+        delivery_date: date | None = reference
+    else:
+        delivery_date = dates.resolve(arrival, lambda d, m: dates.nearest(d, m, reference))
     if delivery_date is None:
         raise PageStructureError(f"Delivery card with invalid arrival date: {url!r}", page)
 

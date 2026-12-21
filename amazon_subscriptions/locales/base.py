@@ -45,8 +45,8 @@ class SubscriptionLocale:
 
     #: Text before the arrival date of a delivery card.
     ARRIVAL_PREFIX: ClassVar[str]
-    #: Text before the change deadline of a delivery card.
-    DEADLINE_PREFIX: ClassVar[str]
+    #: Texts before the change deadline of a delivery card.
+    DEADLINE_PREFIXES: ClassVar[list[str]]
 
     #: Quantity and interval, e.g. "3 units every 2 months". Groups: quantity, every (optional), unit.
     QUANTITY_INTERVAL_RE: ClassVar[re.Pattern[str]]

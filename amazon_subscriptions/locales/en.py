@@ -33,7 +33,8 @@ class EnglishSubscriptionLocale(SubscriptionLocale):
     # TODO(#41): capture tiles of paused and unavailable subscriptions to fill this
     STATUS_TEXTS: ClassVar[dict[str, SubscriptionStatus]] = {}
     ARRIVAL_PREFIX = "Arriving"
-    DEADLINE_PREFIX = "Last day to edit"
+    # amazon.com since December 2026, amazon.de
+    DEADLINE_PREFIXES: ClassVar[list[str]] = ["Edit date until", "Last day to edit"]
 
     QUANTITY_INTERVAL_RE = re.compile(
         r"(\d+) units? every (?:(\d+) )?(day|days|week|weeks|month|months)", re.IGNORECASE
