@@ -29,7 +29,8 @@ class EnglishSubscriptionLocale(SubscriptionLocale):
     ]
 
     NEXT_DELIVERY_PREFIX = "Next delivery:"
-    TILE_ACTION_TEXTS: ClassVar[list[str]] = ["Edit or cancel"]
+    # amazon.de; amazon.com since December 2026
+    TILE_ACTION_TEXTS: ClassVar[list[str]] = ["Edit or cancel", "Edit"]
     # TODO(#41): capture tiles of paused and unavailable subscriptions to fill this
     STATUS_TEXTS: ClassVar[dict[str, SubscriptionStatus]] = {}
     ARRIVAL_PREFIX = "Arriving"

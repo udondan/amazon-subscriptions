@@ -149,3 +149,27 @@ def test_priced_delivery_page(com: SubscriptionLocale, subscriptions: list[Subsc
     assert delivery.discount_tier.max_discount_unlocked is False
     assert delivery.currency == "USD"
     assert delivery.parse_errors == []
+
+
+#: The amazon.com overview captured on 2026-12-21: the tiles' button reads "Edit", the first delivery card "Arriving
+#: today" and the others "Edit date until ..."
+COM_EDIT_LANDING = "com/landing-edit.html"
+COM_EDIT_TODAY = date(2026, 12, 21)
+
+
+def test_subscriptions_with_the_edit_button_are_active(com: SubscriptionLocale) -> None:
+    subscriptions = parse_subscriptions(read_fixture(COM_EDIT_LANDING), com, COM_EDIT_TODAY)
+    assert len(subscriptions) == 5
+    for subscription in subscriptions:
+        assert subscription.status == SubscriptionStatus.ACTIVE
+        assert subscription.raw_status_text is None
+        assert subscription.parse_errors == []
+
+
+def test_delivery_cards_of_the_edit_landing_page(com: SubscriptionLocale) -> None:
+    cards = parse_delivery_cards(read_fixture(COM_EDIT_LANDING), com)
+    assert [(c.date, c.change_deadline) for c in cards] == [
+        (date(2026, 12, 21), None),
+        (date(2027, 1, 21), date(2027, 1, 15)),
+        (date(2027, 2, 21), date(2027, 2, 15)),
+    ]
