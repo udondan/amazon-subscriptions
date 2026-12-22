@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.8](https://github.com/udondan/amazon-subscriptions/compare/v1.1.7...v1.1.8) (2026-12-22)
+
+
+### Bug Fixes
+
+* read "Arriving today" cards and the "Edit date until" deadline of amazon.com ([#150](https://github.com/udondan/amazon-subscriptions/issues/150)) ([4139035](https://github.com/udondan/amazon-subscriptions/commit/41390351450a91d23506bed80596b102e567e8ec))
+
 ## [1.1.7](https://github.com/udondan/amazon-subscriptions/compare/v1.1.6...v1.1.7) (2026-12-21)
 
 
