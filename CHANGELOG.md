@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.9](https://github.com/udondan/amazon-subscriptions/compare/v1.1.8...v1.1.9) (2026-12-22)
+
+
+### Bug Fixes
+
+* don't warn about a delivery card that reads "Arriving today" ([#153](https://github.com/udondan/amazon-subscriptions/issues/153)) ([b817706](https://github.com/udondan/amazon-subscriptions/commit/b8177069414d705190a55a45acb5ccb1af2db0a7)), refs [#151](https://github.com/udondan/amazon-subscriptions/issues/151)
+
 ## [1.1.8](https://github.com/udondan/amazon-subscriptions/compare/v1.1.7...v1.1.8) (2026-12-22)
 
 
