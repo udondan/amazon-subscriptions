@@ -103,8 +103,12 @@ class SubscriptionLocale:
         except InvalidOperation:  # pragma: no cover, the pattern only matches digits
             return None
 
-    def parse_date_parts(self, text: str | None) -> DateParts | None:
-        """Parse the single date in a text such as ``Arriving: Thu, 1 Oct``, with or without year."""
+    def parse_date_parts(self, text: str | None, missing_ok: bool = False) -> DateParts | None:
+        """Parse the single date in a text such as ``Arriving: Thu, 1 Oct``, with or without year.
+
+        :param missing_ok: ``True`` if the text may have no date at all, such as ``Arriving today``. Only a date that
+            can't be read is then logged as a warning.
+        """
         if not text:
             return None
         text = normalize_space(text)
@@ -118,6 +122,8 @@ class SubscriptionLocale:
             end = match.end()
             year = int(match["year"]) if match["year"] else None
             found.add((int(match["day"]), self.MONTHS[match["month"].lower()], year))
+        if not found and missing_ok:
+            return None
         if len(found) != 1:
             logger.warning(f"Date {text!r} has {'no' if not found else 'more than one'} date, so it was not parsed.")
             return None

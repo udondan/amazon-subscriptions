@@ -1,5 +1,6 @@
 """The pages of amazon.com, parsed with the same English locale as amazon.de."""
 
+import logging
 from datetime import date
 from decimal import Decimal
 
@@ -70,15 +71,28 @@ def test_delivery_cards(cards: list[UpcomingDelivery]) -> None:
         assert card.parse_errors == []
 
 
-def test_delivery_card_arriving_today(com: SubscriptionLocale) -> None:
-    # On the day of the delivery the card has no date, so the date of its URL is taken
+def test_delivery_card_arriving_today(com: SubscriptionLocale, caplog: pytest.LogCaptureFixture) -> None:
+    # On the day of the delivery the card has no date, so the date of its URL is taken, without a warning
     landing = read_fixture(COM_LANDING)
     assert landing.count("Arriving Mon, Dec 21") == 1
-    cards = parse_delivery_cards(landing.replace("Arriving Mon, Dec 21", "Arriving today"), com)
+    with caplog.at_level(logging.WARNING):
+        cards = parse_delivery_cards(landing.replace("Arriving Mon, Dec 21", "Arriving today"), com)
     assert [(c.date, c.change_deadline) for c in cards] == [
         (date(2026, 12, 21), date(2026, 12, 15)),
         (date(2027, 1, 21), date(2027, 1, 15)),
     ]
+    assert caplog.records == []
+
+
+def test_delivery_card_unreadable_arrival_date_logs_warning(
+    com: SubscriptionLocale, caplog: pytest.LogCaptureFixture
+) -> None:
+    # A date that is there but can't be read still warns
+    landing = read_fixture(COM_LANDING)
+    with caplog.at_level(logging.WARNING):
+        cards = parse_delivery_cards(landing.replace("Arriving Mon, Dec 21", "Arriving Mon, Dec 21, Dec 22"), com)
+    assert cards[0].date == date(2026, 12, 21)
+    assert "more than one date" in caplog.text
 
 
 def test_delivery_card_edit_date_until(com: SubscriptionLocale) -> None:

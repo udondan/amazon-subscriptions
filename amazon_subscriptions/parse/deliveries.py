@@ -60,7 +60,7 @@ def _parse_card(card: Tag, locale: SubscriptionLocale, page: str | None) -> Upco
     for text in (text_of(tag) for tag in card.select("span")):
         if text and text.startswith(locale.ARRIVAL_PREFIX):
             has_arrival = True
-            arrival = locale.parse_date_parts(text)
+            arrival = locale.parse_date_parts(text, missing_ok=True)
         elif text and text.startswith(tuple(locale.DEADLINE_PREFIXES)):
             deadline = locale.parse_date_parts(text)
     # The timestamp finds the year of the rendered date. It is midnight of the delivery day, so it is also the date
@@ -70,6 +70,7 @@ def _parse_card(card: Tag, locale: SubscriptionLocale, page: str | None) -> Upco
         raise PageStructureError(f"Delivery card without arrival date or link: {url!r}", page)
 
     if arrival is None:
+        logger.debug(f"The delivery card shows no arrival date, so it was taken from its URL: {reference}")
         delivery_date: date | None = reference
     else:
         delivery_date = dates.resolve(arrival, lambda d, m: dates.nearest(d, m, reference))
