@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.10](https://github.com/udondan/amazon-subscriptions/compare/v1.1.9...v1.1.10) (2026-12-22)
+
+
+### Bug Fixes
+
+* read amazon.com tiles whose button is now "Edit" as active ([#155](https://github.com/udondan/amazon-subscriptions/issues/155)) ([6d68116](https://github.com/udondan/amazon-subscriptions/commit/6d6811652bee1bd1f58a32bd22e6ac13200d2d1c)), refs [#143](https://github.com/udondan/amazon-subscriptions/issues/143)
+
 ## [1.1.9](https://github.com/udondan/amazon-subscriptions/compare/v1.1.8...v1.1.9) (2026-12-22)
 
 
